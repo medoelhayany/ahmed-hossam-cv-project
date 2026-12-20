@@ -1,56 +1,62 @@
-# مشروع كمبيوتر فيجن — تصنيف أشعة الصدر (سليم / التهاب رئوي)
+# Computer Vision Project — Chest X-Ray Classification (Normal / Pneumonia)
 
-تطبيق ومقارنة (الطريقة الثانية): ثلاثة موديلات + أثر الـData Augmentation، على نفس الداتا،
-بنفس التقسيمة ونفس البذرة العشوائية، مع تقرير عربي جاهز للتسليم.
+Implementation and comparison (Approach 2): three models plus the effect of data augmentation,
+on the same data, with the same split and the same random seed, with a submission-ready
+English report (DOCX + PDF).
 
-## الداتاسيت
-**Chest X-Ray Images (Pneumonia)** — Kermany et al., 2018 (نفس داتا كاجل `paultimothymooney/chest-xray-pneumonia`).
-بيتحمّل هنا من نسخة parquet على Hugging Face: `hf-vision/chest-xray-pneumonia`.
+## Dataset
+**Chest X-Ray Images (Pneumonia)** — Kermany et al., 2018 (the same data as the Kaggle set
+`paultimothymooney/chest-xray-pneumonia`). It is downloaded here from the Parquet copy on
+Hugging Face: `hf-vision/chest-xray-pneumonia`.
 
-| المجموعة | سليم | التهاب رئوي | الإجمالي |
+| Split | NORMAL | PNEUMONIA | Total |
 |---|---|---|---|
-| تدريب | 1140 | 3311 | 4451 |
-| تحقق | 199 | 566 | 765 |
-| اختبار | 234 | 390 | 624 |
+| train | 1,142 | 3,309 | 4,451 |
+| val | 199 | 566 | 765 |
+| test | 234 | 390 | 624 |
 
-- مجموعة الاختبار هي الرسمية زي ما هي.
-- التحقق مسحوب من مجموعة التدريب (15%) **بتقسيم على مستوى المريض** (كل صور نفس المريض في جانب واحد).
-- مجموعة التحقق الرسمية (16 صورة) مستبعدة لأنها صغيرة جدًا للحكم.
+- The test set is the official one, left as it is.
+- Validation is drawn from the training set (15%) with a **patient-level split** (every image of
+  the same patient sits on one side).
+- The official validation set (16 images) is excluded because it is far too small to judge on.
 
-## الموديلات
-| الموديل | بارامترات | حجم | ملاحظة |
+## Models
+| Model | Parameters | Size | Note |
 |---|---|---|---|
-| SimpleCNN | 294,129 | 1.2 MB | من الصفر، خط أساس |
-| MobileNetV2 | 2,225,153 | 8.9 MB | transfer learning من ImageNet |
-| ResNet18 | 11,177,025 | 44.7 MB | transfer learning من ImageNet |
+| SimpleCNN | 294,129 | 1.2 MB | from scratch, baseline |
+| MobileNetV2 | 2,225,153 | 8.9 MB | transfer learning from ImageNet |
+| ResNet18 | 11,177,025 | 44.7 MB | transfer learning from ImageNet |
 
-كل موديل بيتدرّب مرتين: بدون augmentation ومع augmentation (دوران ±8°، إزاحة 6%،
-تكبير 0.9–1.08، سطوع/تباين 15%). مفيش flip أفقي لأن قلب الأشعة بيقلب تشريح الصدر.
+Every model is trained twice: without augmentation and with augmentation (rotation ±8°,
+translation 6%, zoom 0.9–1.08, brightness/contrast 15%). There is no horizontal flip, because
+flipping an X-ray flips the anatomy of the chest.
 
-## التشغيل
+## Running
 ```bash
 pip install -r requirements.txt
-python src/download_data.py                  # ~1.2GB من Hugging Face
-python src/prepare_data.py                   # كاش numpy + تقسيم train/val/test
-python src/run_experiments.py --epochs 8     # 6 تجارب، ~ساعتين على CPU واحد
-python src/make_figures.py                   # الرسومات
-python src/report_builder.py                 # تقرير Word عربي
-soffice --headless --convert-to pdf report/*.docx
+python src/download_data.py                  # ~1.2 GB from Hugging Face
+python src/prepare_data.py                   # numpy cache + train/val/test split
+python src/run_experiments.py --epochs 8     # 6 experiments, ~2 hours on one CPU core
+python src/make_figures.py                   # the figures
+python src/report_builder_en.py              # the English report (DOCX)
+soffice --headless --convert-to pdf report/Ahmed_Hossam_CV_Project.docx
 ```
 
-تجربة واحدة بس:
+A single experiment:
 ```bash
 python src/train.py --model resnet18 --aug basic --epochs 8
 ```
 
-## المخرجات
-- `results/metrics.csv` — جدول ملخص لكل تجربة
-- `results/<tag>_result.json` — كل المقاييس والتفاصيل ومنحنيات التدريب
-- `results/<tag>_preds.npz` — احتمالات الموديل على التحقق والاختبار
-- `results/<tag>_best.pt` — أوزان أفضل epoch (حسب AUC على التحقق)
-- `results/figures/` — كل الرسومات
-- `report/` — التقرير (docx + pdf)
+## Outputs
+- `results/metrics.csv` — summary table for every experiment
+- `results/<tag>_result.json` — all metrics, details and training curves
+- `results/<tag>_preds.npz` — the model's probabilities on validation and test
+- `results/<tag>_best.pt` — best-epoch weights (by validation AUC)
+- `results/figures/` — all the figures
+- `report/Ahmed_Hossam_CV_Project.docx` / `.pdf` — the English report
+- `report/Report_Arabic_Version.docx` / `.pdf` — the original Arabic report
 
-## البيئة اللي اشتغل عليها
-PyTorch 2.14.1 (CPU)، بدون GPU، نواة معالج واحدة، 2GB رام. التدريب على 96×96 رمادي
-عشان يبقى ممكن على CPU. الأرقام في التقرير كلها من تدريب فعلي على البيئة دي.
+## Environment it was run on
+PyTorch 2.14.1 (CPU), no GPU, one processor core, 2 GB RAM. Training is at 96×96 grayscale
+so that it is possible on a CPU. Every number in the report comes from a real training run in
+this environment.

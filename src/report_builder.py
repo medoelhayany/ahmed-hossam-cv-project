@@ -19,7 +19,7 @@ from docx.shared import Cm, Pt, RGBColor
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import CACHE_DIR, FIG_DIR, RESULTS_DIR, ROOT
 
-OUT = ROOT / "report" / "تقرير_مشروع_كمبيوتر_فيجن.docx"
+OUT = ROOT / "report" / "Report_Arabic_Version.docx"
 TAGS = ["simple_cnn_noaug", "simple_cnn_aug", "mobilenet_v2_noaug", "mobilenet_v2_aug",
         "resnet18_noaug", "resnet18_aug"]
 PRETTY = {"simple_cnn": "CNN بسيط من الصفر", "mobilenet_v2": "MobileNetV2 (تعلم منقول)",
