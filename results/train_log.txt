@@ -1,0 +1,4 @@
+
+=== simple_cnn_noaug ===
+  ep1: loss 0.1701 acc 0.918 | val acc 0.762 f1 0.861 auc 0.992 (111s)
+  ep2: loss 0.1017 acc 0.952 | val acc 0.963 f1 0.975 auc 0.993 (107s)
