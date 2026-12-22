@@ -1,0 +1,7 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.7.1+cpu
+torchvision==0.22.1+cpu
+numpy==2.2.6
+matplotlib==3.10.9
+pillow==12.3.0
+jupyter==1.1.1

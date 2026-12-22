@@ -1,0 +1,18 @@
+{
+  "epochs": 8,
+  "image_side": 64,
+  "batch_size": 64,
+  "learning_rate": 0.001,
+  "torch": "2.7.1+cpu",
+  "torchvision": "0.22.1+cpu",
+  "python": "3.10.12",
+  "platform": "x86_64",
+  "device": "cpu",
+  "torch_threads": 1,
+  "weights": "IMAGENET1K_V1",
+  "counts": {
+    "train": 10000,
+    "val": 2000,
+    "test": 5000
+  }
+}
